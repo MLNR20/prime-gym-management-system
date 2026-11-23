@@ -2,8 +2,25 @@ import React, { useEffect, useState } from "react";
 import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
 import { useParams, useNavigate } from "react-router-dom";
-import useFetchData from "../../data/fetchData";
+import { useFetchDataWithStatus } from "../../data/fetchData";
+import Skeleton from "../../components/Skeleton";
 import { apiFetch } from "../../data/api";
+
+function ExerciseListSkeleton(): React.ReactElement {
+  return (
+    <>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <div key={i} className="flex items-center justify-between p-3 border rounded bg-gray-50">
+          <div className="space-y-2">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-4 w-56" />
+          </div>
+          <Skeleton className="h-8 w-20" />
+        </div>
+      ))}
+    </>
+  );
+}
 
 export default function Program_Manage(): React.ReactElement {
   const { id } = useParams();
@@ -12,11 +29,14 @@ export default function Program_Manage(): React.ReactElement {
   const [program, setProgram] = useState<any>(null);
   const [assigned, setAssigned] = useState<any[]>([]);
   const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
-  const exercisesData = useFetchData({ url: "exercises" }) as any;
+  const { data: exercisesData, loading: exercisesLoading } = useFetchDataWithStatus({
+    url: "exercises",
+  });
   const fetchedExercises: any[] = Array.isArray(exercisesData) ? exercisesData : exercisesData.data || [];
   // Soft-deleted (inactive) exercises must not be offered for assignment.
   const allExercises = fetchedExercises.filter((ex: any) => !ex.isDeleted);
   const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
 
   // Filter States
   const [searchTerm, setSearchTerm] = useState("");
@@ -41,6 +61,8 @@ export default function Program_Manage(): React.ReactElement {
         }
       } catch (err) {
         console.error(err);
+      } finally {
+        setInitialLoading(false);
       }
     };
 
@@ -129,7 +151,14 @@ export default function Program_Manage(): React.ReactElement {
       <div className="flex-1 p-6 min-[1025px]:p-24 landscape:min-[1024px]:p-24 overflow-auto">
         <div className="bg-white p-16 rounded-lg">
           <div className="flex items-start justify-between">
-            <Header subheader="Manage program exercises" header={program ? program.program_name : "Program"} />
+            {initialLoading ? (
+              <div className="space-y-3">
+                <Skeleton className="h-9 w-64" />
+                <Skeleton className="h-5 w-48" />
+              </div>
+            ) : (
+              <Header subheader="Manage program exercises" header={program ? program.program_name : "Program"} />
+            )}
             <button className="btn btn-ghost" onClick={() => navigate(-1)}>
               Back
             </button>
@@ -169,14 +198,17 @@ export default function Program_Manage(): React.ReactElement {
           <div className="grid grid-cols-2 gap-6">
             {/* Left Column: Assigned Exercises */}
             <div>
-              <h3 className="font-semibold mb-2">Assigned Exercises ({assigned.length})</h3>
+              <h3 className="font-semibold mb-2">
+                Assigned Exercises{initialLoading ? "" : ` (${assigned.length})`}
+              </h3>
 
               <div className="space-y-2 max-h-96 overflow-auto border p-2 rounded">
-                {assigned.length === 0 &&<p className="text-gray-500">No exercises assigned.</p>}
-                {assigned.length > 0 && filteredAssigned.length === 0 && (
+                {initialLoading && <ExerciseListSkeleton />}
+                {!initialLoading && assigned.length === 0 &&<p className="text-gray-500">No exercises assigned.</p>}
+                {!initialLoading && assigned.length > 0 && filteredAssigned.length === 0 && (
                   <p className="text-gray-500">No assigned exercises match your search.</p>
                 )}
-                {filteredAssigned.map((ex: any) => (
+                {!initialLoading && filteredAssigned.map((ex: any) => (
                   <div key={ex._id} className="flex items-center justify-between p-3 border rounded bg-gray-50">
                     <div>
                       <div className="font-medium">{ex.exercise_name}</div>
@@ -197,10 +229,11 @@ export default function Program_Manage(): React.ReactElement {
               <h3 className="font-semibold mb-2">Available Exercises</h3>
 
               <div className="space-y-2 max-h-96 overflow-auto border p-2 rounded">
-                {filteredExercises.length === 0 && (
+                {(exercisesLoading || initialLoading) && <ExerciseListSkeleton />}
+                {!exercisesLoading && !initialLoading && filteredExercises.length === 0 && (
                   <p className="text-gray-500 p-2">No exercises found.</p>
                 )}
-                {filteredExercises.map((ex: any) => (
+                {!exercisesLoading && !initialLoading && filteredExercises.map((ex: any) => (
                   <div key={ex._id} className="flex items-center justify-between p-3 border rounded bg-gray-50">
                     <div>
                       <div className="font-medium">{ex.exercise_name}</div>

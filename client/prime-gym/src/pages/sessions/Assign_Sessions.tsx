@@ -2,12 +2,15 @@ import React, { useEffect, useState } from "react";
 import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
 import { Link } from "react-router-dom";
-import useFetchData from "../../data/fetchData";
+import useFetchData, { useFetchDataWithStatus } from "../../data/fetchData";
+import Skeleton from "../../components/Skeleton";
 import createData from "../../data/createData";
 import getWindowedPages from "../../utils/getWindowedPages";
 
 export default function Assign_Sessions(): React.ReactElement {
-  const customersData = useFetchData({ url: "sessions/coaching-customers" }) as any;
+  const { data: customersData, loading: customersLoading } = useFetchDataWithStatus({
+    url: "sessions/coaching-customers",
+  });
   const customers: any[] = Array.isArray(customersData) ? customersData : [];
 
   const programsData = useFetchData({ url: "programs" }) as any;
@@ -110,10 +113,26 @@ export default function Assign_Sessions(): React.ReactElement {
           </div>
 
           <div className="space-y-2">
-            {filteredCustomers.length === 0 && (
+            {customersLoading &&
+              Array.from({ length: 6 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 border rounded bg-gray-50"
+                >
+                  <div className="space-y-2">
+                    <Skeleton className="h-5 w-40" />
+                    <Skeleton className="h-4 w-56" />
+                  </div>
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <Skeleton className="h-10 w-full sm:w-56" />
+                    <Skeleton className="h-8 w-full sm:w-32" />
+                  </div>
+                </div>
+              ))}
+            {!customersLoading && filteredCustomers.length === 0 && (
               <p className="text-gray-500">No coaching customers found.</p>
             )}
-            {pageCustomers.map((c: any) => {
+            {!customersLoading && pageCustomers.map((c: any) => {
               const balance = getBalance(c);
               return (
                 <div
@@ -161,7 +180,7 @@ export default function Assign_Sessions(): React.ReactElement {
             })}
           </div>
 
-          {filteredCustomers.length > 0 && (
+          {!customersLoading && filteredCustomers.length > 0 && (
             <div className="mt-6 flex flex-col sm:flex-row gap-3 sm:gap-auto w-full items-center">
               <div className="flex gap-2 flex-row w-full overflow-x-auto">
                 <div className="flex gap-2 justify-center items-center mx-auto sm:mx-0">
