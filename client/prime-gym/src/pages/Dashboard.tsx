@@ -2,7 +2,7 @@ import React from "react";
 import Sidebar from "../components/Sidebar";
 import Header from "../components/Header";
 import Cards from "../components/Cards";
-import useFetchData, { useFetchDataWithStatus } from "../data/fetchData";
+import { useFetchDataWithStatus } from "../data/fetchData";
 import TableTemplate from "../templates/TableTemplate";
 import DoughnutChart from "../components/charts/Doughtnut";
 import SubscriptionLineChart from "../components/charts/Line";
@@ -35,10 +35,6 @@ export default function Dashboard(): React.ReactElement {
 
   const { data: fetchhistory, loading: historyLoading } = useFetchDataWithStatus({
     url: "customers/monthly-breakdown",
-  });
-
-  const fetchLogRecords = useFetchData({
-    url: "logs",
   });
 
   const data = fetchDashboardData;
@@ -136,7 +132,7 @@ export default function Dashboard(): React.ReactElement {
             header="Logs"
             Url="logs"
             Columns={columns}
-            Data={fetchLogRecords}
+            Data={[]} // the table fetches its own pages from logs/show
             subheader="Let's manage and handle your customers..."
           />
         </div>
