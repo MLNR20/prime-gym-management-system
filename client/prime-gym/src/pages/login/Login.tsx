@@ -139,7 +139,7 @@ export default function Login(): React.ReactElement {
                 </span>
               )}
               <div className="text-right">
-                <Link to="/forgot-password" className="text-base sm:text-lg lg:text-xl text-primary hover:underline">
+                <Link to="/forgot-password" className="text-sm text-primary hover:underline">
                   Forgot password?
                 </Link>
               </div>
@@ -148,7 +148,7 @@ export default function Login(): React.ReactElement {
             {/* Submit */}
             <button
               type="submit"
-              className="btn btn-primary w-full text-base sm:text-lg lg:text-xl"
+              className="btn btn-primary w-full"
               disabled={isLoggingIn}
             >
               {isLoggingIn ? (
@@ -162,7 +162,7 @@ export default function Login(): React.ReactElement {
             </button>
 
             {/* Sign up link */}
-            <p className="text-center text-base sm:text-lg lg:text-xl text-gray-500">
+            <p className="text-center text-sm text-gray-500">
               Don't have an account?{" "}
               <Link to="/register" className="text-primary font-medium hover:underline">
                 Sign up

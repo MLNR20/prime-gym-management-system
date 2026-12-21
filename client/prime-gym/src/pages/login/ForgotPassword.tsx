@@ -99,7 +99,7 @@ export default function ForgotPassword(): React.ReactElement {
 
                 <button
                   type="submit"
-                  className="btn btn-primary w-full text-base sm:text-lg lg:text-xl"
+                  className="btn btn-primary w-full"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
@@ -114,9 +114,9 @@ export default function ForgotPassword(): React.ReactElement {
               </form>
             )}
 
-            <p className="text-center text-base sm:text-lg lg:text-xl text-gray-500">
+            <p className="text-center text-sm text-gray-500">
               Remembered your password?{" "}
-              <Link to="/login" className="text-primary font-medium hover:underline whitespace-nowrap">
+              <Link to="/login" className="text-primary font-medium hover:underline">
                 Back to login
               </Link>
             </p>
