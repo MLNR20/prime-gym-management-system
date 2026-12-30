@@ -1,31 +1,37 @@
-# Deploying to Render
+# Deploying
 
-`render.yaml` describes two services: `prime-gym-api` (Express) and `prime-gym-client` (static React build).
-`.github/workflows/ci-cd.yml` builds both on every pull request and push to `main`, and deploys `main` when both builds pass.
+The API (`prime-gym-api`, described in `render.yaml`) runs on Render. The React app runs on Vercel.
+
+`.github/workflows/ci-cd.yml` builds and tests both on every pull request and push to `main`.
+When both pass on `main`, it deploys the API. Vercel deploys the app from its own Git connection,
+which doesn't wait for these checks.
 
 ## One-time setup
 
 1. Have a hosted MongoDB ready (e.g. Atlas) and allow connections from Render.
-2. Commit and push these files.
-3. In Render: **New > Blueprint**, pick this repository, and fill in the prompted values.
-
-   | Variable | Service | Value |
-   | --- | --- | --- |
-   | `VITE_API_URL` | client | `https://<api-name>.onrender.com` |
-   | `CLIENT_URL` | api | `https://<client-name>.onrender.com` |
-   | `MONGO_URI` | api | MongoDB connection string |
-   | `SMTP_*` | api | Mail provider settings |
-
-   No trailing slashes. Render may add a suffix to a taken name, so check the real URLs after creation.
-   If you correct `VITE_API_URL`, redeploy the client: the value is baked in at build time.
-
-4. For each service, copy **Settings > Deploy Hook**.
-5. In GitHub: **Settings > Secrets and variables > Actions**, add
-   `RENDER_API_DEPLOY_HOOK` and `RENDER_CLIENT_DEPLOY_HOOK`.
+2. In Render: **New > Blueprint**, pick this repository, and fill in the prompted values.
+   `CLIENT_URL` is the exact Vercel address, `MONGO_URI` the connection string, `SMTP_*` your mail
+   provider (see below). No trailing slashes.
+3. In Vercel: set `VITE_API_URL` to the Render address (`https://<api-name>.onrender.com`), check the
+   root directory is `client/prime-gym`, then redeploy. The value is baked in at build time.
+4. In Render, copy the API's **Settings > Deploy Hook**.
+5. In GitHub: **Settings > Secrets and variables > Actions**, add `RENDER_API_DEPLOY_HOOK`.
 6. In GitHub: **Actions > CI/CD > Run workflow**.
 
-If you already run these services on Render, don't create the Blueprint (it would add duplicates).
-Instead set the variables above on the existing services, turn **Auto-Deploy** off, and do steps 4 to 6.
+If the API already runs on Render, don't create the Blueprint (it would add a duplicate).
+Instead set its variables, turn **Auto-Deploy** off, and do steps 3 to 6.
+
+After this, a push to `main` deploys with nothing to change.
+
+## Email on the free plan
+
+Render's free web services can't connect out on SMTP ports 25, 465 or 587, so verification and
+password reset emails won't send with the usual settings. This includes the test inbox used when
+`SMTP_USER` is empty. Either:
+
+- use a mail provider that accepts port 2525 and set `SMTP_PORT=2525`, `SMTP_SECURE=false`,
+- move the API to a paid instance, or
+- create accounts by running the app locally against the same `MONGO_URI`.
 
 ## Login checks
 

@@ -55,17 +55,13 @@ jobs:
       group: render-deploy
       cancel-in-progress: false
     steps:
-      - name: Trigger Render deploy hooks
+      - name: Trigger Render deploy hook
         env:
           API_HOOK: ${{ secrets.RENDER_API_DEPLOY_HOOK }}
-          CLIENT_HOOK: ${{ secrets.RENDER_CLIENT_DEPLOY_HOOK }}
         run: |
-          if [ -z "$API_HOOK" ] || [ -z "$CLIENT_HOOK" ]; then
-            echo "::error::Add the RENDER_API_DEPLOY_HOOK and RENDER_CLIENT_DEPLOY_HOOK repository secrets."
+          if [ -z "$API_HOOK" ]; then
+            echo "::error::Add the RENDER_API_DEPLOY_HOOK repository secret."
             exit 1
           fi
           # ref pins the deploy to the commit that just passed the checks.
-          for hook in "$API_HOOK" "$CLIENT_HOOK"; do
-            curl --fail --silent --show-error -X POST "$hook&ref=$GITHUB_SHA"
-            echo
-          done
+          curl --fail --silent --show-error -X POST "$API_HOOK&ref=$GITHUB_SHA"
