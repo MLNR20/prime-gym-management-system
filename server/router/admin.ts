@@ -4,8 +4,10 @@ import adminRepository from "../repository/adminRepository";
 import { authMiddleware } from "../middleware/middleware";
 import { RequestWithUser } from "../middleware/types/express";
 import { parseSort } from "../repository/genericRepository";
+import { RefreshTokenRepository } from "../repository/refreshTokenRepository";
 
 const adminRouter = express.Router();
+const refreshTokenRepository = new RefreshTokenRepository();
 
 adminRouter.get(
   "/",
@@ -94,6 +96,8 @@ adminRouter.patch(
       );
 
       await adminRepository.deactivateAccount((adminId as any)._id.toString());
+      // Ends their sessions, so renewing the account later doesn't revive them.
+      await refreshTokenRepository.deleteAllForAdmin((adminId as any)._id.toString());
       res
         .status(204)
         .json({ message: "Admin account successfully deleted!", adminId });

@@ -10,7 +10,7 @@ import {
   emailOnlyValidation,
   resetPasswordValidation,
 } from "../utils/validation";
-import { LoginRequestDto, toLoginResponseDto } from "../dto/auth.dto";
+import { LoginRequestDto, toLoginResponseDto, toRegisterResponseDto } from "../dto/auth.dto";
 import { RefreshTokenRepository } from "../repository/refreshTokenRepository";
 import { authMiddleware } from "../middleware/middleware";
 import { RequestWithUser } from "../middleware/types/express";
@@ -24,7 +24,7 @@ authRouter.post("/register", registerValidation, validate, async (req: Request, 
   try {
     const { first_name,last_name, password, username, email } = req.body;
     const user = await authService.register(first_name, last_name, password, username, email);
-    res.status(201).json(user);
+    res.status(201).json(toRegisterResponseDto(user));
   } catch (err) {
     res.status(400).json({ error: "Registration failed" });
   }

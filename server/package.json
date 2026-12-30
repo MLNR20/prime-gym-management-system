@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test tests/auth.test.js",
     "dev": "nodemon -e ts,json --exec ts-node index.ts",
     "build": "tsc",
     "start": "node dist/index.js"

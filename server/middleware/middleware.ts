@@ -19,7 +19,8 @@ export async function authMiddleware(req: RequestWithUser, res: Response, next: 
     const payload = jwt.verify(token, JWT_SECRET) as { id: string };
 
     const admin = await authRepository.findById(payload.id);
-    if (!admin) return res.status(401).json({ message: "Invalid token" });
+    // An access token outlives a deactivation, so the account is checked too.
+    if (!admin || admin.isDeleted) return res.status(401).json({ message: "Invalid token" });
 
     // Attach admin info to req
     req.admin = { _id: admin._id!.toString(), first_name: admin.first_name, last_name: admin.last_name };

@@ -29,9 +29,11 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const config: RetryableConfig | undefined = error?.config;
-    const isAuthRoute = config?.url?.startsWith("/auth/");
+    // A 401 from login or logout is the real answer. /auth/me is the exception:
+    // it restores the session on page load, when only the refresh token may be left.
+    const skipsRefresh = config?.url?.startsWith("/auth/") && config.url !== "/auth/me";
 
-    if (error?.response?.status === 401 && config && !config._retried && !isAuthRoute) {
+    if (error?.response?.status === 401 && config && !config._retried && !skipsRefresh) {
       config._retried = true;
       if (await refreshSession()) return api(config);
     }

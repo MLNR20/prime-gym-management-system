@@ -32,6 +32,7 @@ export interface AuthSession {
 export type LoginResult =
   | ({ status: "success" } & AuthSession)
   | { status: "invalid_credentials" }
+  | { status: "account_deactivated" }
   | { status: "otp_pending" }
   | { status: "approval_pending" }
   | { status: "approval_rejected" };
@@ -96,6 +97,11 @@ export class AuthService {
       return { status: "invalid_credentials" };
     }
 
+    // Checked after the password so it doesn't reveal which usernames exist.
+    if (admin.isDeleted) {
+      return { status: "account_deactivated" };
+    }
+
     if (!admin.isOtpVerified) {
       return { status: "otp_pending" };
     }
@@ -139,7 +145,7 @@ export class AuthService {
     }
 
     const admin = await this.authRepository.findById(stored.admin.toString());
-    if (!admin || !admin.isOtpVerified || admin.approvalStatus !== "approved") {
+    if (!admin || admin.isDeleted || !admin.isOtpVerified || admin.approvalStatus !== "approved") {
       await this.refreshTokenRepository.deleteFamily(stored.family);
       return null;
     }

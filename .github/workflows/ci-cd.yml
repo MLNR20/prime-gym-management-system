@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   server:
-    name: Build API
+    name: Build and test API
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -26,9 +26,10 @@ jobs:
           cache-dependency-path: server/package-lock.json
       - run: npm ci
       - run: npm run build
+      - run: npm test
 
   client:
-    name: Build client
+    name: Build and test client
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -42,6 +43,7 @@ jobs:
           cache-dependency-path: client/prime-gym/package-lock.json
       - run: npm ci
       - run: npm run build
+      - run: npm test
 
   deploy:
     name: Deploy to Render
@@ -62,7 +64,7 @@ jobs:
             echo "::error::Add the RENDER_API_DEPLOY_HOOK and RENDER_CLIENT_DEPLOY_HOOK repository secrets."
             exit 1
           fi
-          # ref pins the deploy to the commit that just passed the builds.
+          # ref pins the deploy to the commit that just passed the checks.
           for hook in "$API_HOOK" "$CLIENT_HOOK"; do
             curl --fail --silent --show-error -X POST "$hook&ref=$GITHUB_SHA"
             echo
